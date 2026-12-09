@@ -241,3 +241,6 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Датасеты, скачиваемые ноутбуками (например, tsr/lab6.ipynb)
+tsr/data/
