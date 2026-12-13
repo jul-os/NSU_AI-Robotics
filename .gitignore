@@ -101,6 +101,10 @@ target/
 
 # Jupyter Notebook
 .ipynb_checkpoints
+NLP/2/.hf_cache/
+NLP/2/roberta_qqp_results/
+NLP/2/roberta_qqp_model/
+NLP/2/qqp-training.log
 
 # IPython
 profile_default/
