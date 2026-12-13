@@ -74,6 +74,7 @@ def raincloud_horizontal(
     points_start_y: float = 1.58,
     points_gap_y: float = 0.27,
     points_jitter_height: float = 0.115,
+    points_jitter_width: float = 0.0,
 
     # Boxplot: ближе к scatter
     boxes_start_y: float = 0.88,
@@ -86,6 +87,7 @@ def raincloud_horizontal(
     # Масштаб данных
     x_limits: tuple | None = None,
     x_ticks=None,
+    y_limits: tuple | None = None,
 
     # Оформление
     axis=None,
@@ -93,7 +95,10 @@ def raincloud_horizontal(
     x_label: str | None = None,
     random_state: int = 123,
     point_alpha: float | None = None,
-    show_legend: bool = True
+    max_point_size: float | None = None,
+    show_legend: bool = True,
+    legend_loc: str = "upper right",
+    legend_bbox_to_anchor=None,
 ):
     """
     Горизонтальный raincloud plot на одной оси.
@@ -269,6 +274,8 @@ def raincloud_horizontal(
         )
 
         style = adaptive_point_style(len(values))
+        if max_point_size is not None:
+            style["size"] = min(style["size"], max_point_size)
 
         current_jitter = (
             points_jitter_height
@@ -282,7 +289,11 @@ def raincloud_horizontal(
         )
 
         axis.scatter(
-            values,
+            values + rng.uniform(
+                low=-points_jitter_width,
+                high=points_jitter_width,
+                size=len(values)
+            ),
             np.full(len(values), points_y[class_index])
             + y_jitter,
             s=style["size"],
@@ -339,10 +350,13 @@ def raincloud_horizontal(
     # =========================================================
     axis.set_xlim(x_limits)
 
-    axis.set_ylim(
-        min(boxes_y) - 0.24,
-        kde_baseline + kde_height + 0.17
-    )
+    if y_limits is None:
+        axis.set_ylim(
+            min(boxes_y) - 0.24,
+            kde_baseline + kde_height + 0.17
+        )
+    else:
+        axis.set_ylim(y_limits)
 
     
 
@@ -390,13 +404,15 @@ def raincloud_horizontal(
         axis.set_xticks(x_ticks)
 
     if show_legend:
-        axis.legend(
-            handles=legend_handles,
-            
-            loc="upper right",
-            frameon=True,
-            fontsize=9
-        )
+        legend_kwargs = {
+            "handles": legend_handles,
+            "loc": legend_loc,
+            "frameon": True,
+            "fontsize": 9,
+        }
+        if legend_bbox_to_anchor is not None:
+            legend_kwargs["bbox_to_anchor"] = legend_bbox_to_anchor
+        axis.legend(**legend_kwargs)
 
     return figure, axis
 

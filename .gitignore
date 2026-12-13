@@ -1,5 +1,6 @@
 # VS Code specific files
 .vscode/
+!.vscode/settings.json
 
 # Node.js dependencies
 node_modules/
